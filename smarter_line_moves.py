@@ -149,13 +149,14 @@ class AttractText(sublime_plugin.TextCommand):
   def run(self, edit):
     view = self.view
 
-    prev_line = view.line(view.text_point(view.rowcol(view.sel()[0].begin())[0] - 1, 0))
+    first_row = view.rowcol(view.sel()[0].begin())[0]
+    prev_line = view.line(view.text_point(first_row - 1, 0)) if first_row > 0 else None
     next_line = view.line(view.text_point(view.rowcol(view.sel()[-1].end())[0] + 1, 0))
 
     if next_line.empty() or (slm_settings.get('squash_whitespace_only_lines') and view.substr(next_line).isspace()):
       view.erase(edit, sublime.Region(next_line.begin(), next_line.end() + 1))
 
-    if prev_line.empty() or (slm_settings.get('squash_whitespace_only_lines') and view.substr(prev_line).isspace()):
+    if prev_line is not None and (prev_line.empty() or (slm_settings.get('squash_whitespace_only_lines') and view.substr(prev_line).isspace())):
       first_line = view.rowcol(view.visible_region().begin())[0]
 
       view.erase(edit, sublime.Region(prev_line.begin(), prev_line.end() + 1))
